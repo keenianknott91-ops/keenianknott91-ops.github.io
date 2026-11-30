@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cannot open the company website from home | Keenian Knott</title>
+<meta name="description" content="ServiceDesk Simulator lab write-up: INC978559, a remote user who could browse the internet but not the company intranet. Diagnosed as a VPN tunnel issue.">
+<meta name="theme-color" content="#0b1220">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--body:#334155;--muted:#5b6b82;--line:#e3e9f2;--bg:#f3f6fb;--card:#fff;--accent:#0369a1;--accent-2:#0ea5e9;--cyan:#38bdf8;--navy:#0b1220;--navy-2:#111c33;--radius:14px;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);--shadow-h:0 2px 4px rgba(15,23,42,.08),0 14px 32px rgba(15,23,42,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--body);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.82em;background:#eef4fb;color:#0c4a6e;border:1px solid #d6e4f2;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.ico{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero */
+header{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 85% -10%,rgba(14,165,233,.28),transparent 60%),radial-gradient(800px 400px at -10% 110%,rgba(56,189,248,.14),transparent 60%),linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%)}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent);mask-image:linear-gradient(to bottom,#000 40%,transparent);pointer-events:none}
+.hero{position:relative;max-width:1080px;margin:auto;padding:72px 24px 64px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;animation:rise .6s ease-out both}
+.avatar{width:168px;height:168px;border-radius:50%;object-fit:cover;display:block;padding:4px;background:linear-gradient(135deg,var(--cyan),#6366f1);box-shadow:0 0 0 6px rgba(56,189,248,.12),0 18px 40px rgba(0,0,0,.35)}
+header h1{font-size:3rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#fff}
+.tag{display:inline-block;margin:14px 0 16px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.95rem;font-weight:600;color:#bae6fd;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:5px 14px}
+.contact-line{color:#cbd5e1;font-size:.98rem}
+.contact-line a{color:#f1f5f9;border-bottom:1px solid rgba(241,245,249,.3)}
+.contact-line a:hover{text-decoration:none;border-bottom-color:var(--cyan);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:24px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;padding:12px 24px;border-radius:10px;font-weight:600;font-size:.97rem;box-shadow:0 6px 18px rgba(2,132,199,.35);transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 24px rgba(2,132,199,.45);filter:brightness(1.08)}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.88);-webkit-backdrop-filter:saturate(160%) blur(10px);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid rgba(148,163,184,.18);display:flex;justify-content:center;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:#cbd5e1;font-size:.9rem;font-weight:500;padding:7px 14px;border-radius:8px;white-space:nowrap;transition:background .15s,color .15s}
+nav a:hover{background:rgba(56,189,248,.14);color:#fff;text-decoration:none}
+
+/* Layout */
+main{max-width:1080px;margin:auto;padding:16px 24px 64px}
+section{padding:56px 0 0}
+h2{display:flex;align-items:center;gap:12px;font-size:1.6rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-bottom:22px}
+h2 .hico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#e0e7ff);color:var(--accent);font-size:1.15rem;flex:none}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.grid>.card:hover,.job:hover{transform:translateY(-2px);box-shadow:var(--shadow-h);border-color:#cfe0f1}
+.card h3{font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.35;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.card h3 .ico{color:var(--accent-2);font-size:1.15rem}
+.meta{color:var(--muted);font-size:.86rem;margin-bottom:10px;font-weight:500}
+.card ul{padding-left:20px;font-size:.95rem}
+.card ul li{margin:4px 0}
+.card ul li::marker{color:var(--accent-2)}
+.card .link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:600;font-size:.92rem}
+
+/* About */
+#about .card{border-left:4px solid var(--accent-2);padding:28px 30px;font-size:1.04rem;color:#273449}
+#about .card p+p{margin-top:14px}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{background:#f0f7ff;color:#0c4a6e;border:1px solid #cfe3f6;border-radius:999px;padding:4px 12px;font-size:.84rem;font-weight:500;transition:background .15s,border-color .15s}
+.chips span:hover{background:#e0f2fe;border-color:#93c5fd}
+
+/* Labs */
+#labs .grid>.card{display:flex;flex-direction:column}
+#labs .grid>.card .link{margin-top:auto;padding-top:14px}
+#labs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#labs .grid>.card.wide{grid-column:1/-1}
+.thumb{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:10px;margin-bottom:16px;border:1px solid var(--line);background:#eef2f7}
+.wide .thumb{height:240px}
+.labs{list-style:none;padding-left:0!important;margin-top:6px}
+.labs li{padding:12px 0;border-top:1px solid var(--line);margin:0!important}
+.labs li:first-child{border-top:0;padding-top:4px}
+.labs a{font-weight:700;display:block;color:var(--ink);line-height:1.4}
+.labs a:hover{color:var(--accent)}
+.labs span{display:block;color:#475569;font-size:.9rem;margin-top:4px}
+.labs .next{color:#475569;font-size:.9rem;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px!important;margin-top:8px!important}
+.wide .labs{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.wide .labs li,.wide .labs li:first-child{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfdff;transition:border-color .15s,box-shadow .15s}
+.wide .labs li:hover{border-color:#bae0f7;box-shadow:0 4px 14px rgba(14,165,233,.10)}
+.labs .lab-name{font-weight:700;display:block;color:var(--ink);line-height:1.4;font-size:inherit;margin-top:0}
+.labs .lab-shot{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:10px;display:block;background:#eef2f7}
+.pri{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.72rem;font-weight:600;letter-spacing:.04em;border-radius:5px;padding:1px 6px;border:1px solid}
+.p-crit{color:#9f1239;background:#fff1f2;border-color:#fecdd3}
+.p-high{color:#9a3412;background:#fff7ed;border-color:#fed7aa}
+.p-med{color:#854d0e;background:#fefce8;border-color:#fde68a}
+.p-low{color:#166534;background:#f0fdf4;border-color:#bbf7d0}
+.next-card{margin-top:20px;padding:20px 24px;background:linear-gradient(135deg,#ffffff,#f5faff)}
+.next-card p:last-child{font-size:.95rem}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:600}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#f59e0b;animation:pulse 2s ease-in-out infinite}
+
+/* Experience timeline */
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--accent-2),#c7d2fe)}
+.job{position:relative;margin-bottom:18px}
+.job::before{content:"";position:absolute;left:-29px;top:28px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent-2);box-shadow:0 0 0 4px var(--bg)}
+
+/* Certs */
+#certs .card{display:flex;gap:16px;align-items:flex-start}
+.cert-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-size:1.35rem;flex:none;box-shadow:0 6px 14px rgba(14,165,233,.3)}
+.cert-ico.pending{background:#e2e8f0;color:#475569;box-shadow:none}
+
+/* Contact */
+#contact .card{padding:30px;background:linear-gradient(160deg,#ffffff,#f3f9ff)}
+#contact .card>p{font-size:1.05rem;color:#273449}
+.contact-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding-left:0!important;margin-top:18px!important}
+.contact-list li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0!important;min-width:0}
+.contact-list li a{overflow-wrap:anywhere;font-weight:600}
+.contact-list .ci{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#e0f2fe;color:var(--accent);font-size:1.05rem;flex:none}
+
+footer{background:var(--navy);color:#94a3b8;text-align:center;padding:26px 16px;font-size:.86rem;border-top:1px solid rgba(148,163,184,.15)}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:820px){.wide .labs,#labs .grid{grid-template-columns:1fr}}
+@media (max-width:700px){
+ .hero{grid-template-columns:1fr;text-align:center;gap:20px;padding:44px 20px 40px}
+ .avatar{width:132px;height:132px;margin:auto}
+ header h1{font-size:2.2rem}
+ .tag{font-size:.8rem;margin:12px 0}
+ nav{flex-wrap:wrap;justify-content:center;gap:2px;padding:6px 8px}
+ nav a{padding:5px 10px;font-size:.85rem}
+ .tag{border-radius:12px}
+ main{padding:8px 16px 48px}
+ section{padding-top:40px}
+ h2{font-size:1.35rem}
+ .card{padding:20px}
+ #about .card{padding:22px 20px;font-size:1rem}
+ .wide .thumb{height:170px}
+ .contact-list{grid-template-columns:1fr}
+ .timeline{padding-left:24px}
+ .job::before{left:-23px}
+ .timeline::before{left:5px}
+ code{white-space:normal}
+}
+
+/* Lab write-up page */
+.lab-page h1{font-size:1.85rem;letter-spacing:-.02em;color:var(--ink);margin:0 0 8px}
+.lab-page .lead{color:var(--body);margin:0 0 16px;font-size:1.02rem}
+.lab-page h2{margin-top:28px}
+.lab-page ol,.lab-page ul{padding-left:22px;margin:8px 0 14px}
+.lab-page li{margin:6px 0}
+.lab-page figure{margin:16px 0 22px}
+.lab-page figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#eef2f7;display:block}
+.lab-page figcaption{color:var(--muted);font-size:.88rem;margin-top:8px;line-height:1.5}
+.lab-page .meta-row{color:var(--muted);font-size:.95rem;margin-bottom:16px}
+.crumb{font-size:.9rem;margin:0 0 16px;color:var(--muted)}
+.crumb a{font-weight:600}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 11v2M13 17v2"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+</defs></svg>
+<header><div class="hero"><img class="avatar" src="../photo.png" alt="Keenian Knott" width="168" height="168"><div><h1>Keenian Knott</h1><p class="tag">IT Help Desk &amp; Support | CompTIA Security+</p>
+<p class="contact-line">Baltimore, MD · <a href="tel:+12409234127">(240) 923-4127</a> · <a href="mailto:keenianknott91@gmail.com">keenianknott91@gmail.com</a> · <a href="https://www.linkedin.com/in/keenianknott">LinkedIn</a> · <a href="https://github.com/keenianknott91-ops">GitHub</a></p>
+<a class="btn" href="../resume.pdf" download><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Download Resume</a></div></div></header>
+<nav aria-label="Sections"><a href="../index.html#about">About</a><a href="../index.html#skills">Skills</a><a href="../index.html#labs">Help Desk Projects</a><a href="../index.html#experience">Experience</a><a href="../index.html#certs">Certifications</a><a href="../index.html#contact">Contact</a></nav>
+<main class="lab-page">
+<p class="crumb"><a href="../index.html#labs">Help Desk Projects</a> · ServiceDesk Simulator lab</p>
+<h1>Cannot open the company website from home</h1>
+<p class="meta-row"><b class="pri p-med">MEDIUM</b> · Ticket INC978559 · ServiceDesk Simulator v2.8 · Assignee: Keenian</p>
+<p class="lead">A ServiceDesk Simulator lab: a remote user could browse the internet but could not reach the company intranet at <code>intranet.corp.local</code>. The cause was the corporate VPN tunnel, not her home internet.</p>
+
+<section>
+<h2>Scenario</h2>
+<p>Lisa Martinez (Support, working from home) reported that she could not get to the company intranet at <code>intranet.corp.local</code>. It just said "This site can't be reached." Normal websites worked for her.</p>
+<p>She had already tried the address she was given, confirmed other websites worked, and restarted the browser. Business impact: she could not access the internal HR portal, company policies, or the internal knowledge base, and she needed to submit her timesheet by end of day.</p>
+<figure>
+<img src="../img/inc978559/01-ticket.png" alt="ServiceDesk Simulator ticket INC978559, Medium priority: Cannot open the company website from home, assigned to Keenian and reported by Lisa Martinez" width="893" height="658">
+<figcaption>Ticket INC978559 in ServiceDesk Simulator, assigned to Keenian. Reported by Lisa Martinez (Support, working from home, x2310).</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Steps taken</h2>
+<ol>
+<li><strong>Scoped the problem.</strong> Public websites loaded, so her home internet was fine. The failure was limited to an internal resource.</li>
+<li><strong>Read the browser error.</strong> Opening <code>intranet.corp.local</code> returned "This site can't be reached," "intranet.corp.local took too long to respond," and <code>ERR_CONNECTION_TIMED_OUT</code>. The page also said internal <code>*.corp.local</code> sites require a VPN connection, and to open the VPN Client, connect, then reload.</li>
+</ol>
+<figure>
+<img src="../img/inc978559/02-error.png" alt="Web browser at intranet.corp.local showing This site can't be reached, ERR_CONNECTION_TIMED_OUT, and a note that internal .corp.local sites require a VPN" width="850" height="515">
+<figcaption>The browser timed out on intranet.corp.local and noted that internal <code>*.corp.local</code> sites require a VPN connection.</figcaption>
+</figure>
+<ol start="3">
+<li><strong>Checked the VPN Client.</strong> I opened the VPN Client and confirmed the tunnel: Corporate VPN Gateway at <code>vpn.corp.local:443</code> showed Connected, protocol IKEv2/IPSec, server <code>vpn.corp.local</code>, tunnel status Active, and assigned IP <code>10.8.0.98</code>. The client reported the tunnel was active and routing traffic through the corporate network.</li>
+</ol>
+<figure>
+<img src="../img/inc978559/03-vpn.png" alt="VPN Client for Corporate VPN Gateway vpn.corp.local:443 showing Connected, IKEv2/IPSec, tunnel Active, and assigned IP 10.8.0.98" width="506" height="553">
+<figcaption>VPN Client connected to vpn.corp.local over IKEv2/IPSec, tunnel Active, assigned IP 10.8.0.98.</figcaption>
+</figure>
+<ol start="4">
+<li><strong>Reloaded the intranet.</strong> With the tunnel active, I reloaded <code>intranet.corp.local</code>. The intranet came up (ServiceDesk Simulator v2.8) with the status line "VPN tunnel active. Intranet page loaded." The simulator also notes that the company intranet is the ServiceDesk Simulator itself.</li>
+</ol>
+<figure>
+<img src="../img/inc978559/04-resolved.png" alt="intranet.corp.local loaded as the ServiceDesk Simulator intranet with the status VPN tunnel active, Intranet page loaded" width="830" height="412">
+<figcaption>After the VPN tunnel was active, reloading intranet.corp.local loaded the ServiceDesk Simulator intranet (v2.8). Green status: "VPN tunnel active. Intranet page loaded."</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Result</h2>
+<p>Internal access to <code>intranet.corp.local</code> was restored once the corporate VPN tunnel was confirmed active. This was a ServiceDesk Simulator lab, not a production ticket.</p>
+<p><strong>Takeaway:</strong> when regular websites work but internal ones do not, check the VPN tunnel first.</p>
+<p><a class="link" href="https://github.com/keenianknott91-ops/helpdesk-labs/tree/main/servicedesk-simulator/intranet-from-home">View this write-up on GitHub →</a></p>
+</section>
+</main>
+<footer>© 2026 Keenian Knott · Baltimore, MD</footer>
+</body></html>
